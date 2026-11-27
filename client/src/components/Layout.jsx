@@ -69,15 +69,15 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-950 text-slate-100 border-r border-slate-800/80 z-40">
-        <div className="h-16 px-5 flex items-center border-b border-slate-800/80">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white text-slate-800 border-r border-slate-200/90 z-40">
+        <div className="h-16 px-5 flex items-center border-b border-slate-200/80">
           <Link to="/dashboard" className="focus:outline-none">
-            <Logo dark />
+            <Logo />
           </Link>
         </div>
 
         <div className="flex-1 px-3 py-5 flex flex-col gap-1 overflow-y-auto">
-          <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Workspace
           </div>
           {navLinks.map((link) => {
@@ -89,11 +89,11 @@ export default function Layout({ children }) {
                 to={link.path}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                   active
-                    ? 'bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900'
+                    ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sky-600' : 'text-slate-400'}`} />
                 <span>{link.name}</span>
               </Link>
             );
@@ -101,23 +101,23 @@ export default function Layout({ children }) {
         </div>
 
         {user && (
-          <div className="p-3 border-t border-slate-800/80 bg-slate-900/40">
+          <div className="p-3 border-t border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-3 p-2 rounded-lg">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-xs font-semibold text-white shrink-0 shadow-sm">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-xs font-semibold text-white shrink-0 shadow-xs">
                 {getInitials(user.name || user.email)}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-slate-100 truncate">
+                <div className="text-sm font-medium text-slate-900 truncate">
                   {user.name || user.email}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <RoleBadge role={user.role} dark />
+                  <RoleBadge role={user.role} />
                 </div>
               </div>
               <button
                 onClick={handleLogout}
                 title="Sign out"
-                className="p-1.5 rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -129,22 +129,22 @@ export default function Layout({ children }) {
       {/* Mobile Drawer Backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/25 backdrop-blur-xs z-40 lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Sidebar Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 w-72 bg-slate-950 text-slate-100 z-50 transform transition-transform duration-200 ease-out lg:hidden flex flex-col ${
+        className={`fixed inset-y-0 left-0 w-72 bg-white text-slate-800 border-r border-slate-200 z-50 transform transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-xl ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
-          <Logo dark />
+        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/80">
+          <Logo />
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -161,11 +161,11 @@ export default function Layout({ children }) {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                   active
-                    ? 'bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900'
+                    ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sky-600' : 'text-slate-400'}`} />
                 <span>{link.name}</span>
               </Link>
             );
@@ -173,19 +173,19 @@ export default function Layout({ children }) {
         </div>
 
         {user && (
-          <div className="p-4 border-t border-slate-800 flex flex-col gap-3">
+          <div className="p-4 border-t border-slate-200/80 bg-slate-50/70 flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-xs font-semibold text-white shrink-0">
                 {getInitials(user.name || user.email)}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium text-white truncate">{user.name || user.email}</div>
-                <div className="text-xs text-slate-400 truncate">{user.email}</div>
+                <div className="text-sm font-medium text-slate-900 truncate">{user.name || user.email}</div>
+                <div className="text-xs text-slate-500 truncate">{user.email}</div>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-slate-900 hover:bg-rose-500/10 text-rose-400 text-sm font-medium border border-slate-800 transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-white hover:bg-rose-50 text-rose-600 text-sm font-medium border border-slate-200 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               Sign out

@@ -143,7 +143,7 @@ export default function Tickets() {
                   onClick={() => setStatusFilter(tab.value)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-sky-600 text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >

@@ -21,8 +21,8 @@ export const STATUS_CONFIG = {
   },
   CLOSED: {
     label: 'Closed',
-    badgeClass: 'bg-slate-800 text-slate-100 border-slate-700',
-    dotClass: 'bg-slate-400',
+    badgeClass: 'bg-slate-200/70 text-slate-700 border-slate-300',
+    dotClass: 'bg-slate-500',
   },
 };
 

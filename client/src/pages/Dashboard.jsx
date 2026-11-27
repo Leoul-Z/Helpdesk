@@ -352,12 +352,12 @@ export default function Dashboard() {
               accent="amber"
               loading={loading}
             />
-            <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-5 text-white flex flex-col justify-between shadow-card">
+            <div className="bg-gradient-to-br from-sky-50 via-white to-indigo-50/50 border border-sky-200/80 rounded-xl p-5 text-slate-900 flex flex-col justify-between shadow-card">
               <div>
-                <div className="text-xs font-medium text-sky-300 uppercase tracking-wider">
+                <div className="text-xs font-semibold text-sky-700 uppercase tracking-wider">
                   Quick Action
                 </div>
-                <div className="text-base font-semibold mt-1">
+                <div className="text-base font-semibold text-slate-900 mt-1">
                   {user.role === 'EMPLOYEE'
                     ? 'Need IT or Facilities help?'
                     : 'Review your assigned queue'}
@@ -366,7 +366,7 @@ export default function Dashboard() {
               <div className="mt-4">
                 <Link
                   to={user.role === 'EMPLOYEE' ? '/new-ticket' : '/tickets'}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-500 hover:bg-sky-400 text-white px-3.5 py-2 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition-colors"
                 >
                   {user.role === 'EMPLOYEE' ? 'Submit New Ticket' : 'Open Ticket Queue'}
                   <ArrowRight className="w-3.5 h-3.5" />
