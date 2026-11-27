@@ -1,7 +1,19 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Search, Plus, RotateCcw, Inbox } from 'lucide-react';
 import Layout from '../components/Layout';
-import { Link, useLocation } from 'react-router-dom';
+import { StatusBadge, PriorityBadge, CategoryBadge } from '../components/Badge';
+import { formatRelativeTime } from '../utils/ticketHelpers';
+
+const STATUS_TABS = [
+  { value: '', label: 'All' },
+  { value: 'OPEN', label: 'Open' },
+  { value: 'ASSIGNED', label: 'Assigned' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'RESOLVED', label: 'Resolved' },
+  { value: 'CLOSED', label: 'Closed' },
+];
 
 export default function Tickets() {
   const [tickets, setTickets] = useState([]);
@@ -10,6 +22,7 @@ export default function Tickets() {
   const [priorityFilter, setPriorityFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const location = useLocation();
+  const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
   const initialSearch = searchParams.get('search') || '';
 
@@ -25,31 +38,35 @@ export default function Tickets() {
     }
   }, [location.search]);
 
-  const fetchTickets = async () => {
-    setLoading(true);
-    try {
-      const token = localStorage.getItem('accessToken');
-      const params = new URLSearchParams();
-      if (statusFilter) params.append('status', statusFilter);
-      if (priorityFilter) params.append('priority', priorityFilter);
-      if (categoryFilter) params.append('category', categoryFilter);
-      if (search) params.append('search', search);
-      if (technicianFilter) params.append('technicianId', technicianFilter);
-
-      const response = await axios.get(`/api/tickets?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
-      const results = response.data.result || response.data.empResult || response.data.techResult || [];
-      setTickets(results);
-    } catch (err) {
-      console.error('Failed to fetch tickets', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchTickets = async () => {
+      setLoading(true);
+      try {
+        const token = localStorage.getItem('accessToken');
+        const params = new URLSearchParams();
+        if (statusFilter) params.append('status', statusFilter);
+        if (priorityFilter) params.append('priority', priorityFilter);
+        if (categoryFilter) params.append('category', categoryFilter);
+        if (search) params.append('search', search);
+        if (technicianFilter) params.append('technicianId', technicianFilter);
+
+        const response = await axios.get(`/api/tickets?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        const results =
+          response.data.result ||
+          response.data.empResult ||
+          response.data.techResult ||
+          [];
+        setTickets(results);
+      } catch (err) {
+        console.error('Failed to fetch tickets', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchTickets();
   }, [statusFilter, priorityFilter, categoryFilter, search, technicianFilter]);
 
@@ -59,7 +76,7 @@ export default function Tickets() {
         try {
           const token = localStorage.getItem('accessToken');
           const res = await axios.get('/api/auth/users?role=TECHNICAL', {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` },
           });
           setTechnicians(res.data.users || []);
         } catch (err) {
@@ -70,83 +87,90 @@ export default function Tickets() {
     }
   }, [user.role]);
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'CRITICAL': return 'bg-red-100 text-red-800';
-      case 'HIGH': return 'bg-orange-100 text-orange-800';
-      case 'MEDIUM': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-green-100 text-green-800';
-    }
-  };
+  const hasActiveFilters =
+    Boolean(statusFilter || priorityFilter || categoryFilter || search || technicianFilter);
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'OPEN': return 'bg-surface-container-highest text-on-surface-variant';
-      case 'ASSIGNED': return 'bg-blue-100 text-blue-800';
-      case 'IN_PROGRESS': return 'bg-amber-100 text-amber-800';
-      case 'RESOLVED': return 'bg-emerald-100 text-emerald-800';
-      case 'CLOSED': return 'bg-zinc-800 text-zinc-100';
-      default: return 'bg-gray-100 text-gray-800';
+  const resetFilters = () => {
+    setStatusFilter('');
+    setPriorityFilter('');
+    setCategoryFilter('');
+    setSearch('');
+    setTechnicianFilter('');
+    if (location.search) {
+      navigate('/tickets', { replace: true });
     }
   };
 
   return (
     <Layout>
-      <div className="flex flex-col w-full max-w-7xl mx-auto px-gutter py-space-xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-lg mb-space-xl">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-space-xs text-secondary text-label-md mb-space-xs uppercase tracking-wider">
-              <span>Helpdesk Operations</span>
-              <span>/</span>
-              <span className="text-on-surface font-medium">Ticket Queue</span>
+            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+              Helpdesk Operations / Ticket Queue
             </div>
-            <h1 className="text-headline-lg font-headline-lg text-on-surface tracking-tight">Support Tickets</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                Support Tickets
+              </h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-200/80 text-slate-700 tabular-nums">
+                {tickets.length}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-space-md">
-            <div className="flex items-center gap-space-sm bg-surface-container-low px-4 py-2 rounded-xl">
-              <span className="material-symbols-outlined text-primary text-[20px]">filter_list</span>
-              <span className="text-body-md text-on-surface font-medium">Showing {tickets.length} Active Tickets</span>
-            </div>
-            <Link className="inline-flex items-center gap-space-sm bg-primary hover:bg-primary/90 text-on-primary px-space-lg py-3 rounded-lg font-medium transition-all shadow-sm" to="/new-ticket">
-              <span className="material-symbols-outlined text-[20px]">add</span>
-              <span>New Ticket</span>
+
+          {user.role === 'EMPLOYEE' && (
+            <Link
+              to="/new-ticket"
+              className="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-xs transition-colors shrink-0 w-fit"
+            >
+              <Plus className="w-4 h-4" />
+              New Ticket
             </Link>
-          </div>
+          )}
         </div>
 
-        <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-[0_4px_6px_-1px_rgba(15,23,42,0.05)] mb-space-xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md">
-            <div className="lg:col-span-2 relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
-              <input 
-                className="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-all" 
-                placeholder="Search tickets by title..." 
+        {/* Status Tabs + Filter Controls */}
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-card p-4 space-y-4">
+          {/* Quick Status Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {STATUS_TABS.map((tab) => {
+              const active = statusFilter === tab.value;
+              return (
+                <button
+                  key={tab.label}
+                  onClick={() => setStatusFilter(tab.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Search & Dropdowns */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-3 border-t border-slate-100">
+            <div className="lg:col-span-4 relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by title or description..."
+                className="w-full bg-slate-50 focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 rounded-lg pl-9 pr-3 py-2 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all"
               />
             </div>
-            
-            <div>
-              <select 
-                className="w-full bg-surface-container-low text-on-surface text-body-md rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-all cursor-pointer"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="">All Statuses</option>
-                <option value="OPEN">Open</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="CLOSED">Closed</option>
-              </select>
-            </div>
-            
-            <div>
-              <select 
-                className="w-full bg-surface-container-low text-on-surface text-body-md rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-all cursor-pointer"
+
+            <div className="lg:col-span-2">
+              <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
+                className="w-full bg-slate-50 focus:bg-white text-sm text-slate-700 rounded-lg px-3 py-2 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none cursor-pointer"
               >
                 <option value="">All Priorities</option>
                 <option value="CRITICAL">Critical</option>
@@ -155,12 +179,12 @@ export default function Tickets() {
                 <option value="LOW">Low</option>
               </select>
             </div>
-            
-            <div>
-              <select 
-                className="w-full bg-surface-container-low text-on-surface text-body-md rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-all cursor-pointer"
+
+            <div className="lg:col-span-2">
+              <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
+                className="w-full bg-slate-50 focus:bg-white text-sm text-slate-700 rounded-lg px-3 py-2 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none cursor-pointer"
               >
                 <option value="">All Categories</option>
                 <option value="IT_SUPPORT">IT Support</option>
@@ -171,75 +195,129 @@ export default function Tickets() {
             </div>
 
             {user.role === 'MANAGER' && (
-              <div>
-                <select 
-                  className="w-full bg-surface-container-low text-on-surface text-body-md rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-all cursor-pointer"
+              <div className="lg:col-span-2">
+                <select
                   value={technicianFilter}
                   onChange={(e) => setTechnicianFilter(e.target.value)}
+                  className="w-full bg-slate-50 focus:bg-white text-sm text-slate-700 rounded-lg px-3 py-2 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none cursor-pointer"
                 >
                   <option value="">All Technicians</option>
-                  {technicians.map(tech => (
-                    <option key={tech.id} value={tech.id}>{tech.name || tech.email}</option>
+                  {technicians.map((tech) => (
+                    <option key={tech.id} value={tech.id}>
+                      {tech.name || tech.email}
+                    </option>
                   ))}
                 </select>
+              </div>
+            )}
+
+            {hasActiveFilters && (
+              <div className="lg:col-span-2 flex items-center">
+                <button
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset filters
+                </button>
               </div>
             )}
           </div>
         </div>
 
-        <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_6px_-1px_rgba(15,23,42,0.05)] overflow-hidden mb-space-xl">
+        {/* Tickets Table */}
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-surface-container-low text-on-surface-variant text-label-md">
-                  <th className="p-4 pl-6 font-medium">
-                    <input className="rounded text-primary focus:ring-primary" type="checkbox"/>
-                  </th>
-                  <th className="p-4 font-medium">Ticket ID</th>
-                  <th className="p-4 font-medium min-w-[280px]">Title</th>
-                  <th className="p-4 font-medium">Category</th>
-                  <th className="p-4 font-medium">Priority</th>
-                  <th className="p-4 font-medium">Status</th>
-                  <th className="p-4 pr-6 font-medium">Created Date</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="py-3.5 px-5">Ticket ID</th>
+                  <th className="py-3.5 px-4 min-w-[260px]">Title &amp; Summary</th>
+                  <th className="py-3.5 px-4">Category</th>
+                  <th className="py-3.5 px-4">Priority</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-5 text-right">Created</th>
                 </tr>
               </thead>
-              <tbody className="text-body-md text-on-surface">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {loading ? (
-                  <tr><td colSpan="7" className="p-4 text-center">Loading tickets...</td></tr>
+                  Array.from({ length: 6 }).map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="py-4 px-5">
+                        <div className="h-4 w-20 bg-slate-200 rounded" />
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="h-4 w-56 bg-slate-200 rounded mb-1.5" />
+                        <div className="h-3 w-40 bg-slate-100 rounded" />
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="h-5 w-20 bg-slate-100 rounded" />
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="h-5 w-16 bg-slate-100 rounded-full" />
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="h-5 w-20 bg-slate-100 rounded-full" />
+                      </td>
+                      <td className="py-4 px-5 text-right">
+                        <div className="h-4 w-16 bg-slate-100 rounded ml-auto" />
+                      </td>
+                    </tr>
+                  ))
                 ) : tickets.length === 0 ? (
-                  <tr><td colSpan="7" className="p-4 text-center">No tickets found</td></tr>
+                  <tr>
+                    <td colSpan="6" className="py-16 px-4 text-center">
+                      <div className="flex flex-col items-center max-w-sm mx-auto">
+                        <div className="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                          <Inbox className="w-5 h-5" />
+                        </div>
+                        <div className="text-sm font-medium text-slate-900">No tickets found</div>
+                        <p className="text-xs text-slate-500 mt-1">
+                          {hasActiveFilters
+                            ? 'Try adjusting or clearing your active filters.'
+                            : 'There are no support tickets in this queue yet.'}
+                        </p>
+                        {hasActiveFilters && (
+                          <button
+                            onClick={resetFilters}
+                            className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 hover:text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            Clear all filters
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
                 ) : (
                   tickets.map((ticket) => (
-                    <tr key={ticket.id} className="hover:bg-surface-container-low/50 transition-colors group">
-                      <td className="p-4 pl-6">
-                        <input className="rounded text-primary focus:ring-primary" type="checkbox"/>
+                    <tr
+                      key={ticket.id}
+                      onClick={() => navigate(`/tickets/${ticket.id}`)}
+                      className="hover:bg-slate-50/90 cursor-pointer transition-colors group"
+                    >
+                      <td className="py-4 px-5 font-mono text-xs font-medium text-sky-600 whitespace-nowrap">
+                        {ticket.ticketNumber || ticket.id}
                       </td>
-                      <td className="p-4 font-mono font-medium text-primary">
-                        <Link to={`/tickets/${ticket.id}`}>{ticket.ticketNumber || ticket.id}</Link>
-                      </td>
-                      <td className="p-4">
-                        <div className="font-medium text-on-surface group-hover:text-primary transition-colors cursor-pointer">
-                          <Link to={`/tickets/${ticket.id}`}>{ticket.title}</Link>
+                      <td className="py-4 px-4 max-w-md">
+                        <div className="font-medium text-slate-900 group-hover:text-sky-600 transition-colors truncate">
+                          {ticket.title}
                         </div>
-                        <div className="text-body-sm text-secondary truncate max-w-xs">{ticket.description}</div>
+                        <div className="text-xs text-slate-500 truncate mt-0.5">
+                          {ticket.description}
+                        </div>
                       </td>
-                      <td className="p-4">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-medium bg-primary-fixed text-on-primary-fixed">
-                          {ticket.category}
-                        </span>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <CategoryBadge category={ticket.category} />
                       </td>
-                      <td className="p-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-medium ${getPriorityColor(ticket.priority)}`}>
-                          {ticket.priority}
-                        </span>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <PriorityBadge priority={ticket.priority} />
                       </td>
-                      <td className="p-4">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-medium ${getStatusColor(ticket.status)}`}>
-                          {ticket.status}
-                        </span>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <StatusBadge status={ticket.status} />
                       </td>
-                      <td className="p-4 pr-6 text-secondary text-body-sm">
-                        {new Date(ticket.createdAt).toLocaleString()}
+                      <td className="py-4 px-5 text-right text-xs text-slate-500 whitespace-nowrap">
+                        {formatRelativeTime(ticket.createdAt)}
                       </td>
                     </tr>
                   ))

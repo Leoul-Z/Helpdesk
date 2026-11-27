@@ -178,7 +178,7 @@ async function reopenTicket(req, res){
 
     const reOpen = await prisma.ticket.update({
         where:{id: ticket.id},
-        data:{status:'OPEN'}
+        data:{status: ticket.assignedToId ? 'ASSIGNED' : 'OPEN'}
     })
 
     const activity = await prisma.activity.create({

@@ -82,7 +82,7 @@ async function login(req, res){
 
 
 async function logout (req, res){
-    return res.status(200).json({message: 'Logout Succesful'})
+    return res.status(200).json({message: 'Logout Succesfully'})
 
 }
 

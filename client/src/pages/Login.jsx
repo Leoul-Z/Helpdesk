@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import AuthLayout from '../components/AuthLayout';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
       const response = await axios.post('/api/auth/login', { email, password });
       localStorage.setItem('accessToken', response.data.accessToken);
@@ -19,98 +23,96 @@ export default function Login() {
         localStorage.setItem('refreshToken', response.data.refreshToken);
       }
       localStorage.setItem('user', JSON.stringify(response.data.user));
-      
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
+      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="bg-surface font-body-md text-on-surface min-h-screen">
-      <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div className="h-16 max-w-7xl mx-auto px-gutter flex items-center justify-between">
-          <div className="flex items-center gap-space-md">
-            <img alt="DeskFlow Logo" className="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl4MEdDJ6pufw8Id4QNCPrcv5cBVnLPL_ozGKA-xMOPILdkszihm0_4kJWfwBxw-wnpDvMhuMoWOMcv1rFlZL9NVJmhOOAzCVAZvzlePPg5D8AbyyRz9Puh-iVKPMBd_mBfhy0HHlniQiMYF7IC7DbSXDTAHj6HV3g0pF5771V5gl2qCZn5pWGsDyyptpsi68vhWxJ7HgtvffiJxheyK7YugM5_bXWRIr_5MEZbeU5n_PVZD89Tkf_" />
-            <span className="text-headline-sm font-headline-sm text-on-surface tracking-tight">DeskFlow</span>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to your DeskFlow account to manage support requests."
+    >
+      <form className="space-y-4" onSubmit={handleLogin}>
+        {error && (
+          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium text-slate-700" htmlFor="email">
+            Work Email
+          </label>
+          <div className="relative">
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="alex.morgan@company.com"
+              className="w-full bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-400 text-sm rounded-lg pl-10 pr-4 py-2.5 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all"
+            />
           </div>
         </div>
-      </header>
 
-      <main className="w-full pt-16 bg-surface">
-        <div className="flex flex-col w-full items-center justify-center min-h-[calc(100vh-4rem)] px-gutter py-space-xl relative overflow-hidden">
-          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-primary-fixed/30 blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-secondary-fixed/30 blur-3xl pointer-events-none"></div>
-          
-          <div className="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-xl p-space-xl relative z-10">
-            <div className="flex flex-col items-center text-center mb-space-xl">
-              <div className="w-16 h-16 rounded-2xl bg-primary-container flex items-center justify-center mb-space-md shadow-sm">
-                <span className="material-symbols-outlined text-on-primary-container text-[32px]">support_agent</span>
-              </div>
-              <h1 className="text-headline-lg font-headline-lg text-on-surface tracking-tight mb-space-xs">Welcome to DeskFlow</h1>
-              <p className="text-body-md text-on-surface-variant">Internal IT &amp; Facilities Helpdesk</p>
-            </div>
-            
-            <form className="flex flex-col gap-space-lg" onSubmit={handleLogin}>
-              {error && <div className="text-error text-center text-sm font-medium">{error}</div>}
-              <div className="flex flex-col gap-space-xs">
-                <label className="text-label-md text-on-surface font-medium" htmlFor="email">Work Email</label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">mail</span>
-                  <input 
-                    className="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all" 
-                    id="email" 
-                    placeholder="alex.morgan@company.com" 
-                    required 
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-              </div>
-              
-              <div className="flex flex-col gap-space-xs">
-                <label className="text-label-md text-on-surface font-medium" htmlFor="password">Password</label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
-                  <input 
-                    className="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-lg pl-10 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all" 
-                    id="password" 
-                    placeholder="••••••••••••" 
-                    required 
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button 
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" 
-                    onClick={() => setShowPassword(!showPassword)} 
-                    type="button"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">{showPassword ? "visibility_off" : "visibility"}</span>
-                  </button>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-center text-body-md mt-2">
-                <span className="text-on-surface-variant mr-1">Don't have an account?</span>
-                <a className="text-primary font-medium hover:underline cursor-pointer" onClick={() => navigate('/register')}>Sign up</a>
-              </div>
-              
-              <button className="w-full bg-primary hover:bg-primary/90 text-on-primary font-medium text-body-md py-3 rounded-lg shadow-sm transition-all flex items-center justify-center gap-space-sm" type="submit">
-                <span>Log in</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </button>
-            </form>
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium text-slate-700" htmlFor="password">
+            Password
+          </label>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="w-full bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-400 text-sm rounded-lg pl-10 pr-10 py-2.5 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
-      </main>
 
-      <footer className="w-full bg-surface-container-low py-space-xl">
-        <div className="max-w-7xl mx-auto px-gutter text-center text-on-surface-variant text-body-sm">
-          © 2024 DeskFlow IT &amp; Facilities. All rights reserved.
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-medium text-sm py-2.5 px-4 rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 mt-2"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Signing in...</span>
+            </>
+          ) : (
+            <>
+              <span>Sign in</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+
+        <div className="pt-4 border-t border-slate-100 text-center text-sm text-slate-500">
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="text-sky-600 hover:text-sky-700 font-medium hover:underline">
+            Create an account
+          </Link>
         </div>
-      </footer>
-    </div>
+      </form>
+    </AuthLayout>
   );
 }
