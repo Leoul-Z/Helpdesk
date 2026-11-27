@@ -101,10 +101,6 @@ export default function Dashboard() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <RoleBadge role={user.role} />
-              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                System Active
-              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
               Welcome back, {user.name || 'User'}
